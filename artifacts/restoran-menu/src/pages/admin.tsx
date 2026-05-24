@@ -607,19 +607,19 @@ function CategoryManager({ token }: { token: string }) {
                     </div>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-4 px-5 py-4 hover:bg-slate-50 transition-colors group">
-                    <span className="w-6 h-6 rounded-full bg-slate-100 text-slate-500 text-xs font-bold flex items-center justify-center flex-shrink-0">
+                  <div className="flex items-center gap-4 px-5 py-4 hover:bg-orange-50/40 transition-colors group border-l-4 border-transparent hover:border-orange-300">
+                    <span className="w-6 h-6 rounded-full bg-orange-100 text-orange-500 text-xs font-bold flex items-center justify-center flex-shrink-0">
                       {idx + 1}
                     </span>
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-slate-900 text-sm">{cat.name?.tr || cat.id}</h3>
+                      <h3 className="font-semibold text-slate-800 text-sm">{cat.name?.tr || cat.id}</h3>
                       <p className="text-xs text-slate-400 mt-0.5 truncate">
                         {[cat.name?.en, cat.name?.or, cat.name?.am].filter(Boolean).join(" · ")}
                       </p>
                     </div>
                     <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                       <button onClick={() => { setEditForm({ name: { ...cat.name }, order: cat.order }); setEditingId(cat.id); setEditLang("tr"); }}
-                        className="p-2 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition-colors">
+                        className="p-2 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-white transition-colors">
                         <Pencil className="w-4 h-4" />
                       </button>
                       <button onClick={() => { if (confirm("Bu kategoriyi silmek istediğinize emin misiniz?")) deleteMutation.mutate(cat.id); }}
