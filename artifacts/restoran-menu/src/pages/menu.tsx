@@ -225,7 +225,7 @@ function MenuContent({ tableId }: { tableId: string }) {
       </main>
 
       {/* Waiter Call Button */}
-      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] p-4 pb-6 flex justify-end bg-gradient-to-t from-background via-background/95 to-transparent pointer-events-none z-30">
+      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] p-4 pb-6 flex justify-end pointer-events-none z-30">
         <AnimatePresence mode="wait">
           {waiterCalled ? (
             <motion.div
