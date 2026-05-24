@@ -102,20 +102,30 @@ function MenuContent({ tableId }: { tableId: string }) {
             className="absolute inset-0 bg-cover bg-center"
             style={{ backgroundImage: "url('/images/banner-bg.png')" }}
           />
-          <div className="absolute inset-0 bg-[#1a0a00]/75" />
-          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#C1440E]/60 to-transparent" />
-          <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#C1440E]/60 to-transparent" />
+          <div className="absolute inset-0 bg-[#1a0a00]/72 backdrop-blur-[2px]" />
+          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#D4AF37]/70 to-transparent" />
+          <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#D4AF37]/70 to-transparent" />
 
-          <p className="relative text-[#C1440E]/80 text-[10px] tracking-[0.35em] font-bold mb-1">مطعم</p>
+          <p className="relative text-[#D4AF37]/70 text-[10px] tracking-[0.35em] font-bold mb-2">مطعم</p>
 
           {restaurantLogo && (
-            <div className="relative w-20 h-20 rounded-full overflow-hidden border-2 border-[#C1440E]/40 shadow-lg mb-2 bg-white/5">
+            <div className="relative w-20 h-20 rounded-full overflow-hidden border-2 border-[#D4AF37]/40 shadow-lg mb-2 bg-white/5">
               <img src={restaurantLogo} alt="Logo" className="w-full h-full object-contain p-1" fetchPriority="high" />
             </div>
           )}
 
           <h1 className="relative font-serif text-3xl font-bold text-white tracking-[0.15em] uppercase drop-shadow-lg">AL-RISALA</h1>
-          <p className="relative text-[#C1440E] text-sm font-bold tracking-[0.3em] mt-1">الرسالة</p>
+          <p className="relative text-[#D4AF37]/90 text-sm font-bold tracking-[0.3em] mt-1">الرسالة</p>
+
+          {/* Gold decorative line */}
+          <div className="relative flex items-center gap-3 mt-3 w-48">
+            <div className="flex-1 h-px bg-gradient-to-r from-transparent to-[#D4AF37]/60" />
+            <span className="text-[#D4AF37]/80 text-[9px] tracking-[0.2em] font-semibold">✦</span>
+            <div className="flex-1 h-px bg-gradient-to-l from-transparent to-[#D4AF37]/60" />
+          </div>
+
+          {/* Slogan */}
+          <p className="relative text-white/45 text-[10px] tracking-[0.25em] font-medium mt-2 italic">Geleneksel Anadolu Lezzetleri</p>
         </div>
 
         {/* Language picker */}
@@ -193,6 +203,7 @@ function MenuContent({ tableId }: { tableId: string }) {
                     src={item.image}
                     alt={getLocalized(item.name, lang)}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                    style={{ filter: "brightness(1.08) saturate(1.12)" }}
                     loading={isAboveFold ? "eager" : "lazy"}
                     fetchPriority={isAboveFold ? "high" : "auto"}
                     decoding={isAboveFold ? "sync" : "async"}
@@ -200,14 +211,14 @@ function MenuContent({ tableId }: { tableId: string }) {
                     height={200}
                   />
                 </div>
-                <div className="p-3 flex flex-col flex-1">
+                <div className="p-3 flex flex-col">
                   <h3 className="font-serif font-bold text-foreground leading-tight text-sm mb-1">
                     {getLocalized(item.name, lang)}
                   </h3>
-                  <p className="text-[11px] text-muted-foreground leading-snug line-clamp-2 flex-1 mb-2">
+                  <p className="text-[11px] text-muted-foreground leading-snug line-clamp-2 h-[2.4rem] overflow-hidden mb-2">
                     {getLocalized(item.description, lang)}
                   </p>
-                  <span className="font-semibold text-primary mt-auto">{item.price} Br</span>
+                  <span className="font-semibold text-primary">{item.price} Br</span>
                 </div>
               </div>
             );
