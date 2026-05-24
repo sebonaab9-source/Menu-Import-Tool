@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Globe, Plus, ChefHat, QrCode, LayoutDashboard, UtensilsCrossed, Settings, LogOut, Trash2, Download, Pencil, Save, X, AlertCircle } from "lucide-react";
+import { Globe, Plus, QrCode, LayoutDashboard, UtensilsCrossed, Settings, LogOut, Trash2, Download, Pencil, Save, X, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { QRCodeCanvas } from "qrcode.react";
@@ -91,7 +91,6 @@ function AdminDashboard({ onLogout, token }: { onLogout: () => void; token: stri
 
   const tabs = [
     { id: "dashboard",  label: "Dashboard",       icon: LayoutDashboard },
-    { id: "orders",     label: "Siparişler",       icon: ChefHat },
     { id: "menu",       label: "Menü Yönetimi",    icon: UtensilsCrossed },
     { id: "categories", label: "Kategoriler",      icon: Globe },
     { id: "qr",         label: "QR Kodlar",        icon: QrCode },
@@ -129,7 +128,6 @@ function AdminDashboard({ onLogout, token }: { onLogout: () => void; token: stri
       <main className="flex-1 p-4 md:p-8 overflow-y-auto">
         <div className="max-w-5xl mx-auto">
           {activeTab === "dashboard"  && <DashboardOverview orders={orders} />}
-          {activeTab === "orders"     && <OrdersTable orders={orders} />}
           {activeTab === "menu"       && <MenuManager token={token} />}
           {activeTab === "categories" && <CategoryManager token={token} />}
           {activeTab === "qr"         && <QrTableManager token={token} />}
@@ -184,47 +182,6 @@ function DashboardOverview({ orders }: { orders: any[] }) {
   );
 }
 
-/* ─────────────────────────────────────────────────────────────────────────── */
-/*  Orders Table                                                               */
-/* ─────────────────────────────────────────────────────────────────────────── */
-function OrdersTable({ orders }: { orders: any[] }) {
-  return (
-    <div className="space-y-6">
-      <h2 className="text-2xl font-bold text-slate-900">Tüm Siparişler</h2>
-      <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-slate-50 text-slate-500 font-medium border-b border-slate-200">
-            <tr>
-              <th className="px-6 py-4">ID</th><th className="px-6 py-4">Masa</th>
-              <th className="px-6 py-4">Durum</th><th className="px-6 py-4">Tarih</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {orders.slice().reverse().map((order: any) => (
-              <tr key={order.id} className="hover:bg-slate-50">
-                <td className="px-6 py-4 font-mono text-xs text-slate-500">{order.id.slice(0, 8)}</td>
-                <td className="px-6 py-4 font-medium text-slate-900">Masa {order.tableId}</td>
-                <td className="px-6 py-4">
-                  <span className={cn("px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider",
-                    order.status === "bekliyor" ? "bg-amber-100 text-amber-700" :
-                    order.status === "hazirlaniyor" ? "bg-blue-100 text-blue-700" :
-                    order.status === "teslim edildi" ? "bg-green-100 text-green-700" :
-                    "bg-slate-100 text-slate-700")}>
-                    {order.status}
-                  </span>
-                </td>
-                <td className="px-6 py-4 text-slate-500">{new Date(order.createdAt).toLocaleString()}</td>
-              </tr>
-            ))}
-            {orders.length === 0 && (
-              <tr><td colSpan={4} className="px-6 py-12 text-center text-slate-500">Sipariş bulunamadı</td></tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
 
 /* ─────────────────────────────────────────────────────────────────────────── */
 /*  Menu Manager — fetches its own data                                        */
@@ -795,29 +752,30 @@ function QrTableManager({ token }: { token: string }) {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────── */
-/*  Settings Manager — logo saved to server so all devices see it             */
+/*  Settings Manager                                                           */
 /* ─────────────────────────────────────────────────────────────────────────── */
 function SettingsManager({ token }: { token: string }) {
   const queryClient = useQueryClient();
-  const [dragging, setDragging] = useState(false);
-  const fileRef = React.useRef<HTMLInputElement>(null);
+  const [name, setName] = useState("");
   const [saved, setSaved] = useState(false);
   const [saveError, setSaveError] = useState("");
 
   const { data: settings } = useQuery<{ logo: string | null; restaurantName: string }>({
     queryKey: ["settings"],
     queryFn: async () => { const r = await fetch(`${API_BASE}/settings`); return r.ok ? r.json() : { logo: null, restaurantName: "" }; },
-  });
+    onSuccess: (data: { logo: string | null; restaurantName: string }) => { setName(data.restaurantName || ""); },
+  } as any);
 
-  const logo = settings?.logo ?? null;
+  React.useEffect(() => {
+    if (settings?.restaurantName) setName(settings.restaurantName);
+  }, [settings]);
 
   const saveMutation = useMutation({
-    mutationFn: async (logoData: string | null) => {
-      const storedToken = token;
+    mutationFn: async (restaurantName: string) => {
       const r = await fetch(`${API_BASE}/settings`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${storedToken}` },
-        body: JSON.stringify({ logo: logoData }),
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ restaurantName }),
       });
       if (!r.ok) throw new Error("Kaydedilemedi");
       return r.json();
@@ -826,30 +784,29 @@ function SettingsManager({ token }: { token: string }) {
       queryClient.setQueryData(["settings"], updated);
       setSaved(true);
       setSaveError("");
-      setTimeout(() => setSaved(false), 4000);
+      setTimeout(() => setSaved(false), 3000);
     },
     onError: (e: Error) => setSaveError(e.message),
   });
-
-  const handleFile = (file: File) => {
-    if (!file.type.startsWith("image/")) return;
-    const r = new FileReader();
-    r.onload = (e) => saveMutation.mutate(e.target?.result as string);
-    r.readAsDataURL(file);
-  };
 
   return (
     <div className="space-y-8 max-w-2xl">
       <h2 className="text-2xl font-bold text-slate-900">Ayarlar</h2>
       <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-5">
         <div>
-          <h3 className="text-base font-semibold text-slate-900 mb-1">Restoran Logosu</h3>
-          <p className="text-sm text-slate-500">Yüklenen logo sunucuya kaydedilir — tüm cihazlarda müşteri menüsünün banner alanında görünür.</p>
+          <h3 className="text-base font-semibold text-slate-900 mb-1">Restoran Adı</h3>
+          <p className="text-sm text-slate-500 mb-4">Müşteri menüsünde ve personel panelinde görünen restoran adı.</p>
+          <input
+            type="text"
+            value={name}
+            onChange={e => setName(e.target.value)}
+            placeholder="Restoran adı..."
+            className="w-full bg-white border-2 border-slate-300 rounded-xl px-4 py-3 text-sm font-medium outline-none focus:border-orange-400 transition-colors"
+          />
         </div>
-
         {saved && (
           <div className="bg-green-50 border border-green-200 text-green-700 text-sm rounded-xl px-4 py-3 font-medium">
-            ✓ Logo sunucuya kaydedildi — QR kod ile açılan menüde hemen görünecek.
+            ✓ Ayarlar kaydedildi.
           </div>
         )}
         {saveError && (
@@ -857,43 +814,16 @@ function SettingsManager({ token }: { token: string }) {
             <AlertCircle className="w-4 h-4 flex-shrink-0" />{saveError}
           </div>
         )}
-
-        {logo ? (
-          <div className="flex flex-col items-center gap-4">
-            <div className="w-48 h-48 rounded-2xl border-2 border-slate-200 overflow-hidden flex items-center justify-center bg-slate-50">
-              <img src={logo} alt="Logo" className="w-full h-full object-contain p-2" />
-            </div>
-            <div className="flex gap-3">
-              <button onClick={() => fileRef.current?.click()} disabled={saveMutation.isPending}
-                className="flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-lg text-sm font-medium hover:bg-slate-700 disabled:opacity-50 transition-colors">
-                <Pencil className="w-4 h-4" />{saveMutation.isPending ? "Kaydediliyor…" : "Değiştir"}
-              </button>
-              <button onClick={() => saveMutation.mutate(null)} disabled={saveMutation.isPending}
-                className="flex items-center gap-2 px-4 py-2 border border-red-200 text-red-600 rounded-lg text-sm font-medium hover:bg-red-50 disabled:opacity-50 transition-colors">
-                <Trash2 className="w-4 h-4" />Kaldır
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
-            onDragLeave={() => setDragging(false)}
-            onDrop={(e) => { e.preventDefault(); setDragging(false); const f = e.dataTransfer.files[0]; if (f) handleFile(f); }}
-            onClick={() => fileRef.current?.click()}
-            className={cn("border-2 border-dashed rounded-2xl p-10 flex flex-col items-center justify-center gap-3 cursor-pointer transition-colors",
-              dragging ? "border-orange-400 bg-orange-50" : "border-slate-300 hover:border-orange-400 hover:bg-slate-50")}>
-            <div className="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center">
-              <Plus className="w-8 h-8 text-slate-400" />
-            </div>
-            <div className="text-center">
-              <p className="text-sm font-semibold text-slate-700">
-                {saveMutation.isPending ? "Yükleniyor…" : "Fotoğraf yüklemek için tıklayın"}
-              </p>
-              <p className="text-xs text-slate-400 mt-1">veya sürükleyip bırakın — PNG, JPG, SVG</p>
-            </div>
-          </div>
-        )}
-        <input ref={fileRef} type="file" accept="image/*" className="hidden"
-          onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f); }} />
+        <div className="flex justify-end">
+          <button
+            onClick={() => saveMutation.mutate(name)}
+            disabled={saveMutation.isPending || !name.trim()}
+            className="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white px-6 py-2.5 rounded-xl text-sm font-bold disabled:opacity-50 transition-colors shadow-md shadow-orange-200"
+          >
+            <Save className="w-4 h-4" />
+            {saveMutation.isPending ? "Kaydediliyor…" : "Kaydet"}
+          </button>
+        </div>
       </div>
     </div>
   );
