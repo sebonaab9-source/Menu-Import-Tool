@@ -734,7 +734,6 @@ function QrTableManager({ token }: { token: string }) {
               <div className="p-2 bg-white border border-slate-200 rounded-xl">
                 <QRCodeCanvas id={`qr-canvas-${table.id}`} value={qrUrl} size={140} bgColor="#ffffff" fgColor="#1a1a1a" level="M" />
               </div>
-              <p className="text-[10px] text-slate-400 break-all text-center font-mono leading-tight">{qrUrl}</p>
               <div className="flex gap-2 w-full">
                 <button onClick={() => downloadQR(table.id, table.number)}
                   className="flex-1 flex items-center justify-center gap-1.5 bg-slate-900 text-white py-2.5 rounded-xl text-xs font-bold hover:bg-slate-800 transition-colors">
