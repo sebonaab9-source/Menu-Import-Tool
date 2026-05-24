@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Globe, Plus, QrCode, LayoutDashboard, UtensilsCrossed, Settings, LogOut, Trash2, Download, Pencil, Save, X, AlertCircle } from "lucide-react";
+import { Globe, Plus, QrCode, LayoutDashboard, UtensilsCrossed, Settings, LogOut, Trash2, Download, Pencil, Save, X, AlertCircle, TableProperties, Tag, Bell } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { QRCodeCanvas } from "qrcode.react";
@@ -83,12 +83,6 @@ export default function AdminPage() {
 function AdminDashboard({ onLogout, token }: { onLogout: () => void; token: string }) {
   const [activeTab, setActiveTab] = useState("dashboard");
 
-  const { data: orders = [] } = useQuery({
-    queryKey: ["orders"],
-    queryFn: async () => { const r = await fetch(`${API_BASE}/orders`); return r.ok ? r.json() : []; },
-    refetchInterval: 30_000,
-  });
-
   const tabs = [
     { id: "dashboard",  label: "Dashboard",       icon: LayoutDashboard },
     { id: "menu",       label: "Menü Yönetimi",    icon: UtensilsCrossed },
@@ -127,7 +121,7 @@ function AdminDashboard({ onLogout, token }: { onLogout: () => void; token: stri
       {/* Main */}
       <main className="flex-1 p-4 md:p-8 overflow-y-auto">
         <div className="max-w-5xl mx-auto">
-          {activeTab === "dashboard"  && <DashboardOverview orders={orders} />}
+          {activeTab === "dashboard"  && <DashboardOverview />}
           {activeTab === "menu"       && <MenuManager token={token} />}
           {activeTab === "categories" && <CategoryManager token={token} />}
           {activeTab === "qr"         && <QrTableManager token={token} />}
@@ -156,27 +150,50 @@ function AdminDashboard({ onLogout, token }: { onLogout: () => void; token: stri
 /* ─────────────────────────────────────────────────────────────────────────── */
 /*  Dashboard Overview                                                         */
 /* ─────────────────────────────────────────────────────────────────────────── */
-function DashboardOverview({ orders }: { orders: any[] }) {
+function DashboardOverview() {
   const { data: menu = [] } = useQuery({
     queryKey: ["menu"],
     queryFn: async () => { const r = await fetch(`${API_BASE}/menu`); return r.ok ? r.json() : []; },
   });
+  const { data: categories = [] } = useQuery({
+    queryKey: ["categories"],
+    queryFn: async () => { const r = await fetch(`${API_BASE}/categories`); return r.ok ? r.json() : []; },
+  });
+  const { data: tables = [] } = useQuery({
+    queryKey: ["tables"],
+    queryFn: async () => { const r = await fetch(`${API_BASE}/tables`); return r.ok ? r.json() : []; },
+  });
+  const { data: calls = [] } = useQuery({
+    queryKey: ["waiter-calls"],
+    queryFn: async () => { const r = await fetch(`${API_BASE}/waiter-calls`); return r.ok ? r.json() : []; },
+    refetchInterval: 10_000,
+  });
+
+  const activeCalls = (calls as any[]).length;
+
+  const stats = [
+    { label: "Toplam Masa",    value: (tables as any[]).length,      icon: TableProperties, color: "text-blue-600",   bg: "bg-blue-50",   border: "border-blue-100"   },
+    { label: "Aktif Masa",     value: (tables as any[]).filter((t: any) => t.status === "occupied").length, icon: TableProperties, color: "text-emerald-600", bg: "bg-emerald-50", border: "border-emerald-100" },
+    { label: "Menü Ürünleri",  value: (menu as any[]).length,        icon: UtensilsCrossed, color: "text-orange-600", bg: "bg-orange-50", border: "border-orange-100"  },
+    { label: "Kategoriler",    value: (categories as any[]).length,  icon: Tag,             color: "text-purple-600", bg: "bg-purple-50", border: "border-purple-100"  },
+    { label: "Garson Çağrısı", value: activeCalls,                   icon: Bell,            color: activeCalls > 0 ? "text-red-600" : "text-slate-400", bg: activeCalls > 0 ? "bg-red-50" : "bg-slate-50", border: activeCalls > 0 ? "border-red-100" : "border-slate-100" },
+  ];
+
   return (
     <div className="space-y-6">
       <h2 className="text-2xl font-bold text-slate-900">Dashboard</h2>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-          <p className="text-slate-500 text-sm font-medium mb-2">Toplam Sipariş</p>
-          <p className="text-3xl font-bold text-slate-900">{orders.length}</p>
-        </div>
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-          <p className="text-slate-500 text-sm font-medium mb-2">Bekleyen</p>
-          <p className="text-3xl font-bold text-amber-600">{orders.filter((o: any) => o.status === "bekliyor").length}</p>
-        </div>
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-          <p className="text-slate-500 text-sm font-medium mb-2">Menü Ürünleri</p>
-          <p className="text-3xl font-bold text-slate-900">{menu.length}</p>
-        </div>
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+        {stats.map(({ label, value, icon: Icon, color, bg, border }) => (
+          <div key={label} className={cn("bg-white p-5 rounded-2xl border shadow-sm flex items-center gap-4", border)}>
+            <div className={cn("w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0", bg)}>
+              <Icon className={cn("w-5 h-5", color)} />
+            </div>
+            <div>
+              <p className="text-xs text-slate-400 font-medium leading-tight">{label}</p>
+              <p className={cn("text-2xl font-bold mt-0.5", color)}>{value}</p>
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );
