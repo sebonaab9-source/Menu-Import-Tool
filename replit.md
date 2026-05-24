@@ -1,44 +1,57 @@
-# [Project name]
+# AL-RISALA Restoran Menü Sistemi
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Müşterilerin QR kod ile masa menüsüne erişebildiği, garsonların siparişleri takip edebildiği ve yöneticilerin menüyü, masaları ve ayarları yönetebildiği tam kapsamlı bir restoran yönetim uygulaması.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- `pnpm --filter @workspace/api-server run dev` — API sunucusunu başlat (port 8080)
+- `pnpm --filter @workspace/restoran-menu run dev` — Frontend'i başlat (port 24236)
+- `pnpm run typecheck` — tüm paketlerde tip kontrolü
+- `pnpm run build` — typecheck + tüm paketleri derle
+- Gerekli env: (veritabanı yok — in-memory store kullanılıyor)
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- API: Express 5 (in-memory store, veritabanı yok)
+- Frontend: React + Vite, Tailwind CSS v4, Framer Motion, Wouter
+- UI: shadcn/ui bileşenleri
+- QR: qrcode.react
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/restoran-menu/` — React+Vite frontend
+  - `src/pages/menu.tsx` — Müşteri menü sayfası (QR ile erişilir)
+  - `src/pages/waiter.tsx` — Garson paneli (PIN: 1234)
+  - `src/pages/admin.tsx` — Yönetici paneli (PIN: 9999)
+  - `src/lib/initial-data.ts` — Başlangıç menü ve kategori verileri
+  - `public/images/` — Yemek görselleri
+- `artifacts/api-server/src/routes/index.ts` — Tüm API rotaları
+- `artifacts/api-server/src/lib/store.ts` — In-memory veri deposu
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- In-memory store: Hız ve basitlik için veritabanı yerine bellek içi depo kullanılıyor. Sunucu yeniden başlatıldığında veriler sıfırlanır.
+- Çok dil desteği: Türkçe, İngilizce, Afaan Oromo (or), Amharca (am)
+- QR güvenliği: Müşteriler menüye yalnızca `?qr=true` parametreli QR URL'si ile veya aktif oturumuyla erişebilir
+- JWT benzeri tokenlar: Base64 tabanlı basit token sistemi (garson PIN: 1234, admin PIN: 9999)
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- **Müşteri Menüsü** (`/masa/:tableId?qr=true`): 4 dil desteğiyle yemek görselli menü, garson çağırma butonu
+- **Garson Paneli** (`/garson`, PIN: 1234): Canlı sipariş ve garson çağrısı takibi (5 sn. yenileme)
+- **Yönetici Paneli** (`/admin`, PIN: 9999): Dashboard, siparişler, menü yönetimi, kategori yönetimi, QR kod üretimi, restoran ayarları
+- **Personel Girişi** (`/`): Garson ve yönetici panellerine erişim noktası
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Proje GitHub'dan içeri aktarıldı: https://github.com/otwllibio-ship-it/Menu-Import-Tool.git
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- API server yeniden başlatılırsa tüm sipariş ve çağrı verileri sıfırlanır (in-memory)
+- QR kodlar admin panelinde `/qr` endpoint'inden üretilir, müşteri URL'si `?qr=true` parametresi içermeli
+- Admin token `fallback` olarak da kabul edilir (offline mod için)
 
 ## Pointers
 
