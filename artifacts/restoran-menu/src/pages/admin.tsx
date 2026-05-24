@@ -96,7 +96,8 @@ function AdminDashboard({ onLogout, token }: { onLogout: () => void; token: stri
       {/* Sidebar */}
       <aside className="w-64 bg-white border-r border-slate-200 flex-col hidden md:flex sticky top-0 h-[100dvh]">
         <div className="p-6 border-b border-slate-100">
-          <h1 className="font-serif text-2xl font-bold text-slate-900">Sofra Admin</h1>
+          <h1 className="font-serif text-2xl font-bold text-slate-900">AL-RİSALA</h1>
+          <p className="text-xs text-slate-400 mt-0.5 font-medium tracking-wide">Yönetici Paneli</p>
         </div>
         <nav className="flex-1 p-4 space-y-1">
           {tabs.map(tab => {
