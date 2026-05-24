@@ -225,7 +225,7 @@ function MenuContent({ tableId }: { tableId: string }) {
       </main>
 
       {/* Waiter Call Button */}
-      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] p-4 pb-6 bg-gradient-to-t from-background via-background/95 to-transparent pointer-events-none z-30">
+      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] p-4 pb-6 flex justify-end bg-gradient-to-t from-background via-background/95 to-transparent pointer-events-none z-30">
         <AnimatePresence mode="wait">
           {waiterCalled ? (
             <motion.div
@@ -234,16 +234,16 @@ function MenuContent({ tableId }: { tableId: string }) {
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.85, opacity: 0, y: 10 }}
               transition={{ type: "spring", stiffness: 400, damping: 25 }}
-              className="relative pointer-events-auto w-full flex items-center justify-center gap-3 bg-green-500 text-white py-4 rounded-2xl font-bold shadow-lg shadow-green-500/30"
+              className="relative pointer-events-auto flex items-center gap-2 bg-green-500 text-white px-4 py-3 rounded-2xl font-bold shadow-lg shadow-green-500/30 overflow-hidden"
             >
               <motion.div initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 500, damping: 20, delay: 0.05 }}>
-                <CheckCircle className="w-5 h-5" />
+                <CheckCircle className="w-4 h-4" />
               </motion.div>
-              <span className="text-sm tracking-wide uppercase">
-                {lang === "tr" ? "Garson Yolda!" : lang === "en" ? "Waiter is Coming!" : lang === "or" ? "Garsoniin Dhufa!" : "ዌይተሩ እየመጣ ነው!"}
+              <span className="text-xs tracking-wide uppercase">
+                {lang === "tr" ? "Garson Yolda!" : lang === "en" ? "Coming!" : lang === "or" ? "Dhufa!" : "እየመጣ ነው!"}
               </span>
               <motion.div
-                className="absolute bottom-0 left-0 h-1 bg-white/40 rounded-b-2xl"
+                className="absolute bottom-0 left-0 h-0.5 bg-white/40 rounded-b-2xl"
                 initial={{ width: "100%" }} animate={{ width: "0%" }}
                 transition={{ duration: 4, ease: "linear" }}
               />
@@ -257,18 +257,18 @@ function MenuContent({ tableId }: { tableId: string }) {
               transition={{ type: "spring", stiffness: 400, damping: 25 }}
               onClick={() => callWaiter.mutate()}
               disabled={callWaiter.isPending}
-              className="pointer-events-auto relative w-full flex items-center justify-center gap-3 bg-secondary text-foreground py-4 rounded-2xl font-bold shadow-lg border border-border/50 active:scale-95 transition-transform disabled:opacity-60"
+              className="pointer-events-auto flex items-center gap-2 bg-secondary text-foreground px-4 py-3 rounded-2xl font-bold shadow-lg border border-border/50 active:scale-95 transition-transform disabled:opacity-60"
             >
               <motion.div
                 animate={callWaiter.isPending ? { rotate: [0, -15, 15, -15, 15, 0] } : {}}
                 transition={{ duration: 0.5, repeat: Infinity, repeatDelay: 0.8 }}
               >
-                <Bell className="w-5 h-5" />
+                <Bell className="w-4 h-4" />
               </motion.div>
-              <span className="text-sm tracking-wide uppercase">
+              <span className="text-xs tracking-wide uppercase">
                 {callWaiter.isPending
                   ? (lang === "tr" ? "Çağırılıyor..." : lang === "en" ? "Calling..." : lang === "or" ? "Waamamaa..." : "እየጠሩ ነው...")
-                  : (lang === "tr" ? "Garson Çağır" : lang === "en" ? "Call Waiter" : lang === "or" ? "Garsonii Waami" : "ዌይተር ጥራ")}
+                  : (lang === "tr" ? "Garson Çağır" : lang === "en" ? "Call Waiter" : lang === "or" ? "Waami" : "ዌይተር ጥራ")}
               </span>
             </motion.button>
           )}
