@@ -124,8 +124,6 @@ function MenuContent({ tableId }: { tableId: string }) {
             <div className="flex-1 h-px bg-gradient-to-l from-transparent to-[#D4AF37]/60" />
           </div>
 
-          {/* Slogan */}
-          <p className="relative text-white/45 text-[10px] tracking-[0.25em] font-medium mt-2 italic">Geleneksel Anadolu Lezzetleri</p>
         </div>
 
         {/* Language picker */}
