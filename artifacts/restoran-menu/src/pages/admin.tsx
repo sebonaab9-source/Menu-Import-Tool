@@ -93,20 +93,20 @@ function AdminDashboard({ onLogout, token }: { onLogout: () => void; token: stri
 
   return (
     <div className="min-h-[100dvh] flex flex-col md:flex-row pb-16 md:pb-0" style={{background:"#f8fafc"}}>
-      {/* Sidebar — dark */}
-      <aside className="w-60 flex-col hidden md:flex sticky top-0 h-[100dvh]" style={{background:"#111827"}}>
+      {/* Sidebar — white */}
+      <aside className="w-60 flex-col hidden md:flex sticky top-0 h-[100dvh] bg-white border-r border-slate-100">
         {/* Logo area */}
         <div className="px-5 py-6">
           <div className="flex items-center gap-2.5 mb-1">
             <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{background:"linear-gradient(135deg,#f97316,#ea580c)"}}>
               <UtensilsCrossed className="w-4 h-4 text-white" />
             </div>
-            <span className="font-bold text-white text-base tracking-tight">AL-RİSALA</span>
+            <span className="font-bold text-slate-900 text-base tracking-tight">AL-RİSALA</span>
           </div>
-          <p className="text-xs ml-10.5" style={{color:"#6b7280"}}>Yönetici Paneli</p>
+          <p className="text-xs text-slate-400 ml-10.5">Yönetici Paneli</p>
         </div>
 
-        <div className="mx-4 h-px" style={{background:"#1f2937"}} />
+        <div className="mx-4 h-px bg-slate-100" />
 
         {/* Nav */}
         <nav className="flex-1 px-3 py-4 space-y-0.5">
@@ -115,12 +115,8 @@ function AdminDashboard({ onLogout, token }: { onLogout: () => void; token: stri
             const active = activeTab === tab.id;
             return (
               <button key={tab.id} onClick={() => setActiveTab(tab.id)}
-                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all"
-                style={{
-                  background: active ? "rgba(249,115,22,0.15)" : "transparent",
-                  color: active ? "#fb923c" : "#9ca3af",
-                  borderLeft: active ? "2px solid #f97316" : "2px solid transparent",
-                }}>
+                className={cn("w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all",
+                  active ? "bg-orange-50 text-orange-600" : "text-slate-500 hover:bg-slate-50 hover:text-slate-800")}>
                 <Icon className="w-4 h-4 flex-shrink-0" />{tab.label}
               </button>
             );
@@ -129,12 +125,9 @@ function AdminDashboard({ onLogout, token }: { onLogout: () => void; token: stri
 
         {/* Logout */}
         <div className="px-3 pb-5">
-          <div className="h-px mb-4" style={{background:"#1f2937"}} />
+          <div className="h-px bg-slate-100 mb-4" />
           <button onClick={onLogout}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all"
-            style={{color:"#6b7280"}}
-            onMouseEnter={e=>(e.currentTarget.style.color="#f87171")}
-            onMouseLeave={e=>(e.currentTarget.style.color="#6b7280")}>
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-red-500 hover:bg-red-50 transition-all">
             <LogOut className="w-4 h-4" />Çıkış Yap
           </button>
         </div>
@@ -152,14 +145,14 @@ function AdminDashboard({ onLogout, token }: { onLogout: () => void; token: stri
       </main>
 
       {/* Mobile Bottom Nav */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-50 flex justify-around px-2 py-1" style={{background:"#111827",borderTop:"1px solid #1f2937"}}>
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-50 flex justify-around px-2 py-1 bg-white border-t border-slate-100">
         {tabs.map(tab => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
           return (
             <button key={tab.id} onClick={() => setActiveTab(tab.id)}
-              className="flex flex-col items-center justify-center w-14 h-14 rounded-xl transition-colors"
-              style={{color: active ? "#fb923c" : "#6b7280"}}>
+              className={cn("flex flex-col items-center justify-center w-14 h-14 rounded-xl transition-colors",
+                active ? "text-orange-500" : "text-slate-400")}>
               <Icon className="w-5 h-5 mb-1" />
               <span className="text-[10px] font-medium">{tab.label.split(" ")[0]}</span>
             </button>
