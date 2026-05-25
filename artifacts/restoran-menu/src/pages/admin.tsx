@@ -193,19 +193,45 @@ function DashboardOverview({ token }: { token: string }) {
     { label: "Garson Çağrısı", value: activeCalls,                   icon: Bell,            color: activeCalls > 0 ? "text-red-600" : "text-slate-400", bg: activeCalls > 0 ? "bg-red-50" : "bg-slate-50", border: activeCalls > 0 ? "border-red-100" : "border-slate-100" },
   ];
 
-  return (
-    <div className="space-y-6">
-      <h2 className="text-2xl font-bold text-slate-900">Dashboard</h2>
+  const now = new Date();
+  const dayNames = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+  const dateStr = `${dayNames[now.getDay()]}, ${now.getDate()} ${now.toLocaleString("tr-TR",{month:"long"})} ${now.getFullYear()}`;
 
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-        {stats.map(({ label, value, icon: Icon, color, bg, border }) => (
-          <div key={label} className={cn("bg-white p-5 rounded-2xl border shadow-sm flex items-center gap-4", border)}>
-            <div className={cn("w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0", bg)}>
-              <Icon className={cn("w-5 h-5", color)} />
-            </div>
-            <div>
-              <p className="text-xs text-slate-400 font-medium leading-tight">{label}</p>
-              <p className={cn("text-2xl font-bold mt-0.5", color)}>{value}</p>
+  return (
+    <div className="space-y-5">
+
+      {/* Hero Banner */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-6 text-white shadow-lg">
+        <div className="absolute inset-0 opacity-10"
+          style={{backgroundImage:"radial-gradient(circle at 20% 50%, #f97316 0%, transparent 50%), radial-gradient(circle at 80% 20%, #6366f1 0%, transparent 40%)"}} />
+        <div className="relative">
+          <p className="text-slate-400 text-xs font-medium tracking-widest uppercase mb-1">{dateStr}</p>
+          <h2 className="text-2xl font-serif font-bold">Hoş geldiniz 👋</h2>
+          <p className="text-slate-400 text-sm mt-1">AL-RİSALA Yönetici Paneli</p>
+        </div>
+        {activeCalls > 0 && (
+          <div className="absolute top-4 right-4 flex items-center gap-2 bg-red-500/90 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow animate-pulse">
+            <Bell className="w-3 h-3" />{activeCalls} Çağrı
+          </div>
+        )}
+      </div>
+
+      {/* Stat Cards */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        {[
+          { label: "Toplam Masa",   value: (tables as any[]).length,     icon: TableProperties, gradient: "from-blue-500 to-blue-600" },
+          { label: "Menü Ürünleri", value: (menu as any[]).length,       icon: UtensilsCrossed, gradient: "from-orange-500 to-amber-500" },
+          { label: "Kategoriler",   value: (categories as any[]).length, icon: Tag,             gradient: "from-purple-500 to-violet-600" },
+          { label: "Garson Çağrısı",value: activeCalls,                  icon: Bell,            gradient: activeCalls > 0 ? "from-red-500 to-rose-600" : "from-slate-400 to-slate-500" },
+        ].map(({ label, value, icon: Icon, gradient }) => (
+          <div key={label} className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+            <div className={cn("h-1 w-full bg-gradient-to-r", gradient)} />
+            <div className="p-4">
+              <div className={cn("w-9 h-9 rounded-xl bg-gradient-to-br flex items-center justify-center mb-3", gradient)}>
+                <Icon className="w-4 h-4 text-white" />
+              </div>
+              <p className="text-[11px] text-slate-400 font-medium uppercase tracking-wide leading-tight">{label}</p>
+              <p className="text-3xl font-bold text-slate-900 mt-0.5">{value}</p>
             </div>
           </div>
         ))}
@@ -213,21 +239,26 @@ function DashboardOverview({ token }: { token: string }) {
 
       {/* Active Waiter Calls */}
       <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 bg-slate-50/60">
           <div className="flex items-center gap-2">
-            <Bell className={cn("w-4 h-4", activeCalls > 0 ? "text-red-500" : "text-slate-400")} />
+            <div className={cn("w-7 h-7 rounded-lg flex items-center justify-center", activeCalls > 0 ? "bg-red-100" : "bg-slate-100")}>
+              <Bell className={cn("w-3.5 h-3.5", activeCalls > 0 ? "text-red-500" : "text-slate-400")} />
+            </div>
             <h3 className="font-semibold text-slate-800 text-sm">Aktif Garson Çağrıları</h3>
             {activeCalls > 0 && (
               <span className="bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">{activeCalls}</span>
             )}
           </div>
-          <p className="text-xs text-slate-400">Her 5 sn. güncellenir</p>
+          <p className="text-[11px] text-slate-400 bg-slate-100 px-2 py-1 rounded-full">Her 5 sn. güncellenir</p>
         </div>
 
         {activeCalls === 0 ? (
-          <div className="px-5 py-8 text-center">
-            <Bell className="w-8 h-8 text-slate-200 mx-auto mb-2" />
-            <p className="text-sm text-slate-400">Şu an aktif çağrı yok</p>
+          <div className="px-5 py-10 text-center">
+            <div className="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center mx-auto mb-3">
+              <Bell className="w-5 h-5 text-slate-300" />
+            </div>
+            <p className="text-sm font-medium text-slate-500">Şu an aktif çağrı yok</p>
+            <p className="text-xs text-slate-400 mt-1">Müşteriler garson çağırdığında burada görünecek</p>
           </div>
         ) : (
           <div className="divide-y divide-slate-100">
@@ -241,9 +272,9 @@ function DashboardOverview({ token }: { token: string }) {
                 return `${Math.floor(diff / 60)} dk önce`;
               })();
               return (
-                <div key={call.tableId} className="flex items-center gap-4 px-5 py-4">
-                  <div className="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center flex-shrink-0">
-                    <Bell className="w-4 h-4 text-red-500" />
+                <div key={call.tableId} className="flex items-center gap-4 px-5 py-3.5 hover:bg-red-50/30 transition-colors">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-red-500 to-rose-600 flex items-center justify-center flex-shrink-0 shadow-sm shadow-red-200">
+                    <Bell className="w-4 h-4 text-white" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold text-slate-900 text-sm">{tableLabel}</p>
@@ -252,7 +283,7 @@ function DashboardOverview({ token }: { token: string }) {
                   <button
                     onClick={() => dismissCall.mutate(call.tableId)}
                     disabled={dismissCall.isPending}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold rounded-lg transition-colors disabled:opacity-50"
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 hover:bg-slate-700 text-white text-xs font-semibold rounded-lg transition-colors disabled:opacity-50"
                   >
                     <X className="w-3 h-3" />Tamam
                   </button>
