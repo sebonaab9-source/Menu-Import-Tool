@@ -92,7 +92,7 @@ function AdminDashboard({ onLogout, token }: { onLogout: () => void; token: stri
   ];
 
   return (
-    <div className="min-h-[100dvh] flex flex-col md:flex-row pb-16 md:pb-0" style={{background:"#0d1117"}}>
+    <div className="min-h-[100dvh] flex flex-col md:flex-row pb-16 md:pb-0" style={{background:"#f8fafc"}}>
       {/* Sidebar — dark */}
       <aside className="w-60 flex-col hidden md:flex sticky top-0 h-[100dvh]" style={{background:"#111827"}}>
         {/* Logo area */}
@@ -230,97 +230,94 @@ function DashboardOverview({ token }: { token: string }) {
       {/* Top bar */}
       <div className="flex items-center justify-between pt-1">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight" style={{color:"#f9fafb"}}>Genel Bakış</h2>
-          <p className="text-sm mt-0.5" style={{color:"#6b7280"}}>{dateStr}</p>
+          <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Genel Bakış</h2>
+          <p className="text-sm text-slate-400 mt-0.5">{dateStr}</p>
         </div>
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl" style={{background:"#161b22",border:"1px solid #30363d"}}>
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-slate-200 shadow-sm">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="text-sm font-semibold tabular-nums" style={{color:"#e6edf3"}}>{timeStr}</span>
+          <span className="text-sm font-semibold tabular-nums text-slate-700">{timeStr}</span>
         </div>
       </div>
 
-      {/* Hero */}
-      <div className="relative rounded-3xl overflow-hidden" style={{background:"linear-gradient(135deg,#161b22 0%,#0d1117 100%)",border:"1px solid #21262d",minHeight:160}}>
-        {/* orange blob */}
-        <div className="absolute pointer-events-none" style={{top:"-40%",left:"-10%",width:"50%",height:"200%",background:"radial-gradient(ellipse,rgba(251,146,60,.18) 0%,transparent 65%)"}} />
-        {/* purple blob */}
-        <div className="absolute pointer-events-none" style={{top:"-20%",right:"5%",width:"35%",height:"150%",background:"radial-gradient(ellipse,rgba(139,92,246,.12) 0%,transparent 65%)"}} />
-        {/* dot grid */}
-        <div className="absolute inset-0 pointer-events-none" style={{backgroundImage:"radial-gradient(rgba(255,255,255,.06) 1px,transparent 1px)",backgroundSize:"24px 24px"}} />
+      {/* Hero — dark banner, white page context */}
+      <div className="relative rounded-3xl overflow-hidden" style={{background:"linear-gradient(135deg,#111827 0%,#1e293b 100%)",minHeight:160}}>
+        <div className="absolute pointer-events-none" style={{top:"-40%",left:"-10%",width:"50%",height:"220%",background:"radial-gradient(ellipse,rgba(249,115,22,.25) 0%,transparent 60%)"}} />
+        <div className="absolute pointer-events-none" style={{top:"-20%",right:"0%",width:"40%",height:"160%",background:"radial-gradient(ellipse,rgba(139,92,246,.15) 0%,transparent 60%)"}} />
+        <div className="absolute inset-0 pointer-events-none" style={{backgroundImage:"radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px)",backgroundSize:"22px 22px"}} />
         <div className="relative z-10 flex items-center justify-between px-8 py-7">
           <div>
-            <p className="text-[11px] font-bold tracking-[0.2em] uppercase mb-2" style={{color:"#f97316"}}>AL-RİSALA</p>
-            <h3 className="text-3xl font-black leading-none" style={{color:"#f9fafb",letterSpacing:"-0.02em"}}>Yönetim<br/>Paneli</h3>
-            <div className="flex items-center gap-3 mt-5">
-              <span className="flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full" style={{background:"rgba(52,211,153,.1)",color:"#34d399",border:"1px solid rgba(52,211,153,.2)"}}>
+            <p className="text-[11px] font-bold tracking-[0.2em] uppercase mb-2 text-orange-400">AL-RİSALA</p>
+            <h3 className="text-3xl font-black text-white leading-none" style={{letterSpacing:"-0.02em"}}>Yönetim Paneli</h3>
+            <div className="flex items-center gap-3 mt-4">
+              <span className="flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full" style={{background:"rgba(52,211,153,.12)",color:"#6ee7b7",border:"1px solid rgba(52,211,153,.2)"}}>
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />Sistem Aktif
               </span>
               {activeCalls > 0 && (
-                <span className="flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full" style={{background:"rgba(239,68,68,.15)",color:"#f87171",border:"1px solid rgba(239,68,68,.25)"}}>
-                  <span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse" />
-                  {activeCalls} çağrı bekliyor
+                <span className="flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full" style={{background:"rgba(239,68,68,.15)",color:"#fca5a5",border:"1px solid rgba(239,68,68,.3)"}}>
+                  <span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse" />{activeCalls} çağrı bekliyor
                 </span>
               )}
             </div>
           </div>
-          {/* right side: big number showcase */}
-          <div className="hidden md:flex items-end gap-8 pr-4">
-            <div className="text-center">
-              <p className="text-5xl font-black leading-none" style={{background:"linear-gradient(135deg,#fb923c,#f97316)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>{totalMenuItems}</p>
-              <p className="text-[11px] mt-1.5 font-medium" style={{color:"#6b7280"}}>menü ürünü</p>
+          <div className="hidden md:flex items-end gap-8 pr-2">
+            <div className="text-right">
+              <p className="text-5xl font-black leading-none" style={{background:"linear-gradient(135deg,#fb923c,#fdba74)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>{totalMenuItems}</p>
+              <p className="text-[11px] mt-1.5 text-white/40 font-medium">menü ürünü</p>
             </div>
-            <div className="text-center">
-              <p className="text-5xl font-black leading-none" style={{background:"linear-gradient(135deg,#a78bfa,#8b5cf6)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>{totalTables}</p>
-              <p className="text-[11px] mt-1.5 font-medium" style={{color:"#6b7280"}}>masa</p>
+            <div className="text-right">
+              <p className="text-5xl font-black leading-none" style={{background:"linear-gradient(135deg,#a78bfa,#c4b5fd)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>{totalTables}</p>
+              <p className="text-[11px] mt-1.5 text-white/40 font-medium">masa</p>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Stat cards */}
+      {/* Stat cards — white with color accents */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {([
-          { label:"Toplam Masa",    value:totalTables,    icon:TableProperties, g:"linear-gradient(135deg,#1d4ed8,#3b82f6)", glow:"rgba(59,130,246,.2)"  },
-          { label:"Menü Ürünleri", value:totalMenuItems,  icon:UtensilsCrossed, g:"linear-gradient(135deg,#c2410c,#f97316)", glow:"rgba(249,115,22,.2)"  },
-          { label:"Kategoriler",   value:totalCats,       icon:Tag,             g:"linear-gradient(135deg,#6d28d9,#8b5cf6)", glow:"rgba(139,92,246,.2)"  },
-          { label:"Aktif Çağrı",   value:activeCalls,     icon:Bell,            g: activeCalls>0 ? "linear-gradient(135deg,#991b1b,#ef4444)" : "linear-gradient(135deg,#374151,#6b7280)", glow: activeCalls>0 ? "rgba(239,68,68,.25)" : "rgba(107,114,128,.1)" },
-        ] as const).map(({ label, value, icon: Icon, g, glow }) => (
-          <div key={label} className="relative rounded-2xl p-5 overflow-hidden"
-            style={{background:"#161b22",border:"1px solid #21262d",boxShadow:`0 0 20px ${glow}`}}>
-            {/* subtle glow bg */}
-            <div className="absolute inset-0 pointer-events-none opacity-20" style={{background:g,filter:"blur(20px)"}} />
-            <div className="relative z-10">
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-4" style={{background:g}}>
-                <Icon className="w-4 h-4 text-white" />
-              </div>
-              <p className="text-4xl font-black leading-none" style={{background:g,WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>{value}</p>
-              <p className="text-xs font-medium mt-2" style={{color:"#8b949e"}}>{label}</p>
+          { label:"Toplam Masa",   value:totalTables,   icon:TableProperties, accent:"#3b82f6", light:"#eff6ff", border:"#bfdbfe" },
+          { label:"Menü Ürünleri",value:totalMenuItems, icon:UtensilsCrossed, accent:"#f97316", light:"#fff7ed", border:"#fed7aa" },
+          { label:"Kategoriler",  value:totalCats,      icon:Tag,             accent:"#8b5cf6", light:"#faf5ff", border:"#ddd6fe" },
+          { label:"Aktif Çağrı",  value:activeCalls,    icon:Bell,
+            accent: activeCalls>0?"#ef4444":"#94a3b8",
+            light:  activeCalls>0?"#fff1f2":"#f8fafc",
+            border: activeCalls>0?"#fecaca":"#e2e8f0" },
+        ] as const).map(({ label, value, icon: Icon, accent, light, border }) => (
+          <div key={label} className="rounded-2xl p-5 bg-white flex flex-col gap-3"
+            style={{border:`1px solid ${border}`,boxShadow:`0 1px 3px rgba(0,0,0,.05),0 0 0 1px ${border}`}}>
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{background:light,border:`1px solid ${border}`}}>
+              <Icon className="w-4 h-4" style={{color:accent}} />
+            </div>
+            <div>
+              <p className="text-4xl font-black leading-none" style={{color:accent}}>{value}</p>
+              <p className="text-xs font-semibold mt-2 text-slate-500">{label}</p>
             </div>
           </div>
         ))}
       </div>
 
       {/* Calls panel */}
-      <div className="rounded-2xl overflow-hidden" style={{background:"#161b22",border:"1px solid #21262d"}}>
-        <div className="flex items-center justify-between px-5 py-4" style={{borderBottom:"1px solid #21262d"}}>
+      <div className="rounded-2xl overflow-hidden bg-white border border-slate-200" style={{boxShadow:"0 1px 3px rgba(0,0,0,.05)"}}>
+        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
           <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{background: activeCalls>0?"rgba(239,68,68,.15)":"rgba(255,255,255,.05)",border:`1px solid ${activeCalls>0?"rgba(239,68,68,.3)":"rgba(255,255,255,.08)"}`}}>
-              <Bell className="w-3.5 h-3.5" style={{color: activeCalls>0?"#f87171":"#6b7280"}} />
+            <div className="w-7 h-7 rounded-lg flex items-center justify-center"
+              style={{background:activeCalls>0?"#fee2e2":"#f1f5f9",border:`1px solid ${activeCalls>0?"#fecaca":"#e2e8f0"}`}}>
+              <Bell className="w-3.5 h-3.5" style={{color:activeCalls>0?"#ef4444":"#94a3b8"}} />
             </div>
-            <span className="font-semibold text-sm" style={{color:"#e6edf3"}}>Garson Çağrıları</span>
+            <span className="font-semibold text-sm text-slate-800">Garson Çağrıları</span>
             {activeCalls>0 && (
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full" style={{background:"rgba(239,68,68,.15)",color:"#f87171",border:"1px solid rgba(239,68,68,.25)"}}>{activeCalls} aktif</span>
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-50 text-red-600 border border-red-200">{activeCalls} aktif</span>
             )}
           </div>
-          <span className="text-[10px] font-medium" style={{color:"#484f58"}}>↻ 5 sn'de bir</span>
+          <span className="text-[10px] text-slate-300 font-medium">↻ 5 sn'de bir</span>
         </div>
 
         {activeCalls === 0 ? (
-          <div className="py-14 flex flex-col items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl flex items-center justify-center" style={{background:"rgba(255,255,255,.04)",border:"1px solid #21262d"}}>
-              <Bell className="w-5 h-5" style={{color:"#30363d"}} />
+          <div className="py-12 flex flex-col items-center gap-2.5">
+            <div className="w-11 h-11 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center">
+              <Bell className="w-5 h-5 text-slate-200" />
             </div>
-            <p className="text-sm font-medium" style={{color:"#484f58"}}>Bekleyen garson çağrısı yok</p>
+            <p className="text-sm text-slate-400 font-medium">Bekleyen garson çağrısı yok</p>
           </div>
         ) : (
           <div>
@@ -334,20 +331,19 @@ function DashboardOverview({ token }: { token: string }) {
                 return `${Math.floor(diff / 60)} dk`;
               })();
               return (
-                <div key={call.tableId} className="flex items-center gap-4 px-5 py-4"
-                  style={{borderTop: i>0?"1px solid #21262d":"none"}}>
-                  <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style={{background:"rgba(239,68,68,.15)",border:"1px solid rgba(239,68,68,.25)"}}>
-                    <Bell className="w-3.5 h-3.5 text-red-400" />
+                <div key={call.tableId} className="flex items-center gap-4 px-5 py-3.5 hover:bg-slate-50 transition-colors"
+                  style={{borderTop:i>0?"1px solid #f1f5f9":"none"}}>
+                  <div className="w-9 h-9 rounded-xl bg-red-50 border border-red-100 flex items-center justify-center flex-shrink-0">
+                    <Bell className="w-3.5 h-3.5 text-red-500" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-sm" style={{color:"#e6edf3"}}>{tableLabel}</p>
-                    <p className="text-xs mt-0.5" style={{color:"#8b949e"}}>{[location, timeAgo + " önce"].filter(Boolean).join(" · ")}</p>
+                    <p className="font-semibold text-sm text-slate-900">{tableLabel}</p>
+                    <p className="text-xs text-slate-400 mt-0.5">{[location, timeAgo+" önce"].filter(Boolean).join(" · ")}</p>
                   </div>
                   <button
                     onClick={() => dismissCall.mutate(call.tableId)}
                     disabled={dismissCall.isPending}
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-all disabled:opacity-50"
-                    style={{background:"rgba(255,255,255,.06)",color:"#e6edf3",border:"1px solid #30363d"}}
+                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-all disabled:opacity-50 bg-slate-900 text-white hover:bg-slate-700"
                   >
                     <X className="w-3 h-3" />Tamam
                   </button>
