@@ -339,7 +339,7 @@ function MenuManager({ token }: { token: string }) {
                   <h3 className="font-bold text-slate-900 truncate">{item.name?.tr || "İsimsiz"}</h3>
                   <p className="text-xs text-slate-500 truncate">{categories.find(c => c.id === item.category)?.name?.tr || item.category}</p>
                 </div>
-                <p className="font-bold text-slate-900 px-2">Br {item.price}</p>
+                <p className="font-bold text-slate-900 px-2">{item.price} ETB</p>
                 <div className="flex items-center gap-1">
                   <button onClick={() => { setEditingItem(item); setIsFormOpen(true); }}
                     className="p-2 text-slate-400 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors">

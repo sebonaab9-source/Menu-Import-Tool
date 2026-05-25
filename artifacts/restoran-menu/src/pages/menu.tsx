@@ -216,7 +216,7 @@ function MenuContent({ tableId }: { tableId: string }) {
                   <p className="text-[11px] text-muted-foreground leading-snug line-clamp-2 h-[2.4rem] overflow-hidden mb-2">
                     {getLocalized(item.description, lang)}
                   </p>
-                  <span className="font-semibold text-primary">{item.price} Br</span>
+                  <span className="font-semibold text-primary">{item.price} ETB</span>
                 </div>
               </div>
             );
