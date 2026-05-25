@@ -122,7 +122,7 @@ function AdminDashboard({ onLogout, token }: { onLogout: () => void; token: stri
       {/* Main */}
       <main className="flex-1 p-4 md:p-8 overflow-y-auto">
         <div className="max-w-5xl mx-auto">
-          {activeTab === "dashboard"  && <DashboardOverview />}
+          {activeTab === "dashboard"  && <DashboardOverview token={token} />}
           {activeTab === "menu"       && <MenuManager token={token} />}
           {activeTab === "categories" && <CategoryManager token={token} />}
           {activeTab === "qr"         && <QrTableManager token={token} />}
@@ -151,7 +151,9 @@ function AdminDashboard({ onLogout, token }: { onLogout: () => void; token: stri
 /* ─────────────────────────────────────────────────────────────────────────── */
 /*  Dashboard Overview                                                         */
 /* ─────────────────────────────────────────────────────────────────────────── */
-function DashboardOverview() {
+function DashboardOverview({ token }: { token: string }) {
+  const queryClient = useQueryClient();
+
   const { data: menu = [] } = useQuery({
     queryKey: ["menu"],
     queryFn: async () => { const r = await fetch(`${API_BASE}/menu`); return r.ok ? r.json() : []; },
@@ -167,10 +169,21 @@ function DashboardOverview() {
   const { data: calls = [] } = useQuery({
     queryKey: ["waiter-calls"],
     queryFn: async () => { const r = await fetch(`${API_BASE}/waiter-calls`); return r.ok ? r.json() : []; },
-    refetchInterval: 10_000,
+    refetchInterval: 5_000,
+  });
+
+  const dismissCall = useMutation({
+    mutationFn: async (tableId: string) => {
+      await fetch(`${API_BASE}/waiter-calls/${tableId}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["waiter-calls"] }),
   });
 
   const activeCalls = (calls as any[]).length;
+  const tableMap = Object.fromEntries((tables as any[]).map((t: any) => [t.id, t]));
 
   const stats = [
     { label: "Toplam Masa",    value: (tables as any[]).length,      icon: TableProperties, color: "text-blue-600",   bg: "bg-blue-50",   border: "border-blue-100"   },
@@ -183,6 +196,7 @@ function DashboardOverview() {
   return (
     <div className="space-y-6">
       <h2 className="text-2xl font-bold text-slate-900">Dashboard</h2>
+
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
         {stats.map(({ label, value, icon: Icon, color, bg, border }) => (
           <div key={label} className={cn("bg-white p-5 rounded-2xl border shadow-sm flex items-center gap-4", border)}>
@@ -195,6 +209,58 @@ function DashboardOverview() {
             </div>
           </div>
         ))}
+      </div>
+
+      {/* Active Waiter Calls */}
+      <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+          <div className="flex items-center gap-2">
+            <Bell className={cn("w-4 h-4", activeCalls > 0 ? "text-red-500" : "text-slate-400")} />
+            <h3 className="font-semibold text-slate-800 text-sm">Aktif Garson Çağrıları</h3>
+            {activeCalls > 0 && (
+              <span className="bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">{activeCalls}</span>
+            )}
+          </div>
+          <p className="text-xs text-slate-400">Her 5 sn. güncellenir</p>
+        </div>
+
+        {activeCalls === 0 ? (
+          <div className="px-5 py-8 text-center">
+            <Bell className="w-8 h-8 text-slate-200 mx-auto mb-2" />
+            <p className="text-sm text-slate-400">Şu an aktif çağrı yok</p>
+          </div>
+        ) : (
+          <div className="divide-y divide-slate-100">
+            {(calls as any[]).map((call: any) => {
+              const table = tableMap[call.tableId];
+              const tableLabel = table ? `Masa ${table.number}` : `Masa ${call.tableId}`;
+              const location = table?.location || "";
+              const timeAgo = (() => {
+                const diff = Math.floor((Date.now() - new Date(call.createdAt).getTime()) / 1000);
+                if (diff < 60) return `${diff} sn önce`;
+                return `${Math.floor(diff / 60)} dk önce`;
+              })();
+              return (
+                <div key={call.tableId} className="flex items-center gap-4 px-5 py-4">
+                  <div className="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center flex-shrink-0">
+                    <Bell className="w-4 h-4 text-red-500" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-semibold text-slate-900 text-sm">{tableLabel}</p>
+                    <p className="text-xs text-slate-400 mt-0.5">{location && `${location} · `}{timeAgo}</p>
+                  </div>
+                  <button
+                    onClick={() => dismissCall.mutate(call.tableId)}
+                    disabled={dismissCall.isPending}
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold rounded-lg transition-colors disabled:opacity-50"
+                  >
+                    <X className="w-3 h-3" />Tamam
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );
