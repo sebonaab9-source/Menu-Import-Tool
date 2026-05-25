@@ -196,58 +196,79 @@ function DashboardOverview({ token }: { token: string }) {
   const now = new Date();
   const timeStr = now.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
   const dayNames = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
-  const dateStr = `${dayNames[now.getDay()]}, ${now.getDate()} ${now.toLocaleString("tr-TR",{month:"long"})}`;
+  const dateStr = `${dayNames[now.getDay()]}, ${now.getDate()} ${now.toLocaleString("tr-TR",{month:"long"})} ${now.getFullYear()}`;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
 
-      {/* Header */}
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-xs text-slate-400 font-medium">{dateStr} · {timeStr}</p>
-          <h2 className="text-xl font-bold text-slate-900 mt-0.5">Genel Bakış</h2>
-        </div>
-        {activeCalls > 0 && (
-          <div className="flex items-center gap-1.5 bg-red-50 border border-red-200 text-red-600 text-xs font-bold px-3 py-1.5 rounded-full">
-            <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse inline-block" />
-            {activeCalls} aktif çağrı
+      {/* Hero — dark glass card */}
+      <div className="relative rounded-3xl overflow-hidden" style={{background:"linear-gradient(135deg,#0f0f0f 0%,#1a1a2e 50%,#16213e 100%)"}}>
+        {/* mesh glow */}
+        <div className="absolute inset-0 pointer-events-none" style={{backgroundImage:"radial-gradient(ellipse 60% 50% at 15% 60%,rgba(249,115,22,.18) 0%,transparent 70%),radial-gradient(ellipse 40% 40% at 85% 30%,rgba(139,92,246,.15) 0%,transparent 70%)"}} />
+        {/* noise grain */}
+        <div className="absolute inset-0 opacity-[0.03]" style={{backgroundImage:"url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")"}} />
+        <div className="relative px-6 py-7 flex items-center justify-between">
+          <div>
+            <p className="text-white/40 text-[11px] font-medium tracking-[0.12em] uppercase">{dateStr}</p>
+            <h2 className="text-white text-2xl font-bold mt-1 tracking-tight">Merhaba, Yönetici</h2>
+            <p className="text-white/50 text-sm mt-1">AL-RİSALA · {timeStr}</p>
           </div>
-        )}
+          {activeCalls > 0 ? (
+            <div className="flex flex-col items-center justify-center w-16 h-16 rounded-2xl bg-red-500/20 border border-red-400/30 backdrop-blur-sm">
+              <Bell className="w-5 h-5 text-red-400 animate-pulse" />
+              <span className="text-red-300 text-lg font-bold leading-none mt-1">{activeCalls}</span>
+              <span className="text-red-400/70 text-[9px] leading-none">çağrı</span>
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center w-16 h-16 rounded-2xl bg-white/5 border border-white/10">
+              <UtensilsCrossed className="w-5 h-5 text-white/30" />
+              <span className="text-white/20 text-[10px] mt-1">sakin</span>
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* Stats Row */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      {/* Bento grid */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[
-          { label: "Toplam Masa",    value: (tables as any[]).length,     icon: TableProperties, accent: "border-t-blue-400"   },
-          { label: "Menü Ürünleri",  value: (menu as any[]).length,       icon: UtensilsCrossed, accent: "border-t-orange-400" },
-          { label: "Kategoriler",    value: (categories as any[]).length, icon: Tag,             accent: "border-t-violet-400" },
-          { label: "Garson Çağrısı", value: activeCalls,                  icon: Bell,            accent: activeCalls > 0 ? "border-t-red-400" : "border-t-slate-300" },
-        ].map(({ label, value, icon: Icon, accent }) => (
-          <div key={label} className={cn("bg-white rounded-2xl border border-slate-200 border-t-2 shadow-sm p-5", accent)}>
-            <Icon className="w-4 h-4 text-slate-400 mb-3" />
-            <p className="text-3xl font-bold text-slate-900 leading-none">{value}</p>
-            <p className="text-xs text-slate-400 font-medium mt-2">{label}</p>
+          { label: "Toplam Masa",   value: (tables as any[]).length,     sub: "masa tanımlı",   icon: TableProperties, dark: false, accent: "#3b82f6" },
+          { label: "Menü Ürünleri", value: (menu as any[]).length,       sub: "aktif ürün",     icon: UtensilsCrossed, dark: false, accent: "#f97316" },
+          { label: "Kategoriler",   value: (categories as any[]).length, sub: "kategori",       icon: Tag,             dark: false, accent: "#8b5cf6" },
+          { label: "Garson Çağrısı",value: activeCalls,                  sub: activeCalls > 0 ? "bekliyor" : "sakin", icon: Bell, dark: activeCalls > 0, accent: activeCalls > 0 ? "#ef4444" : "#94a3b8" },
+        ].map(({ label, value, sub, icon: Icon, dark, accent }) => (
+          <div key={label}
+            className={cn("rounded-2xl border p-4 transition-all", dark ? "bg-red-950 border-red-800/60" : "bg-white border-slate-200/80")}
+            style={{boxShadow: dark ? `0 0 0 1px rgba(239,68,68,.15), 0 4px 24px rgba(239,68,68,.08)` : "0 1px 3px rgba(0,0,0,.04)"}}>
+            <div className="flex items-center justify-between mb-3">
+              <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{backgroundColor: accent + "1a", border: `1px solid ${accent}30`}}>
+                <Icon className="w-3.5 h-3.5" style={{color: accent}} />
+              </div>
+              {dark && <span className="w-2 h-2 rounded-full bg-red-400 animate-pulse" />}
+            </div>
+            <p className={cn("text-3xl font-bold tracking-tight leading-none", dark ? "text-red-100" : "text-slate-900")}>{value}</p>
+            <p className={cn("text-[11px] font-medium mt-2 leading-tight", dark ? "text-red-400/70" : "text-slate-400")}>{label}</p>
+            <p className={cn("text-[10px] mt-0.5", dark ? "text-red-500/50" : "text-slate-300")}>{sub}</p>
           </div>
         ))}
       </div>
 
-      {/* Waiter Calls Panel */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-          <div className="flex items-center gap-2.5">
-            <Bell className={cn("w-4 h-4", activeCalls > 0 ? "text-red-500" : "text-slate-300")} />
+      {/* Calls panel */}
+      <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden" style={{boxShadow:"0 1px 3px rgba(0,0,0,.04)"}}>
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100">
+          <div className="flex items-center gap-2">
+            <Bell className={cn("w-3.5 h-3.5", activeCalls > 0 ? "text-red-500" : "text-slate-300")} />
             <span className="text-sm font-semibold text-slate-800">Garson Çağrıları</span>
-            {activeCalls > 0 && (
-              <span className="text-xs font-bold bg-red-100 text-red-600 px-2 py-0.5 rounded-full">{activeCalls} bekliyor</span>
-            )}
+            {activeCalls > 0 && <span className="text-[11px] font-bold bg-red-100 text-red-600 px-2 py-0.5 rounded-full">{activeCalls} aktif</span>}
           </div>
-          <span className="text-[11px] text-slate-400">5 sn'de bir güncellenir</span>
+          <span className="text-[10px] text-slate-300 tabular-nums">↻ 5 sn</span>
         </div>
 
         {activeCalls === 0 ? (
-          <div className="py-12 text-center">
-            <Bell className="w-6 h-6 text-slate-200 mx-auto mb-2" />
-            <p className="text-sm text-slate-400">Aktif çağrı bulunmuyor</p>
+          <div className="py-10 text-center">
+            <div className="inline-flex w-10 h-10 rounded-2xl bg-slate-50 border border-slate-100 items-center justify-center mb-2.5">
+              <Bell className="w-4 h-4 text-slate-200" />
+            </div>
+            <p className="text-sm text-slate-400 font-medium">Bekleyen çağrı yok</p>
           </div>
         ) : (
           <div className="divide-y divide-slate-100">
@@ -257,17 +278,17 @@ function DashboardOverview({ token }: { token: string }) {
               const location = table?.location || "";
               const timeAgo = (() => {
                 const diff = Math.floor((Date.now() - new Date(call.createdAt).getTime()) / 1000);
-                if (diff < 60) return `${diff} sn önce`;
-                return `${Math.floor(diff / 60)} dk önce`;
+                if (diff < 60) return `${diff} sn`;
+                return `${Math.floor(diff / 60)} dk`;
               })();
               return (
-                <div key={call.tableId} className="flex items-center gap-4 px-5 py-4 hover:bg-slate-50 transition-colors">
+                <div key={call.tableId} className="flex items-center gap-4 px-5 py-3.5">
                   <div className="w-9 h-9 rounded-xl bg-red-50 border border-red-100 flex items-center justify-center flex-shrink-0">
-                    <Bell className="w-4 h-4 text-red-500" />
+                    <Bell className="w-3.5 h-3.5 text-red-500" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold text-slate-900 text-sm">{tableLabel}</p>
-                    <p className="text-xs text-slate-400 mt-0.5">{[location, timeAgo].filter(Boolean).join(" · ")}</p>
+                    <p className="text-xs text-slate-400 mt-0.5">{[location, timeAgo + " önce"].filter(Boolean).join(" · ")}</p>
                   </div>
                   <button
                     onClick={() => dismissCall.mutate(call.tableId)}
